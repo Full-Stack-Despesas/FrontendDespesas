@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-lineTraverse: lineTraverse 5s ease-in-out infinite;
+  --animate-jump: jump 2.5s ease-in-out infinite;
+  
+  @keyframes lineTraverse {
+      0% { transform: translateX(-50vw); }
+      50% { transform: translateX(50vw); }
+      100% { transform: translateX(-50vw); }
+  }
+
+  @keyframes jump {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-20vh); }
+      100% { transform: translateY(0); }
+  }
+}
+:root {
+  --background: 210 40% 98%;
+  --foreground: 215 25% 27%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 215 25% 27%;
+
+  --primary: 200 66% 11%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 215 20% 95%;
+  --secondary-foreground: 215 25% 28%;
+
+  --muted: 215 16% 96%;
+  --muted-foreground: 215 16% 47%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 215 16% 86%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: 0 0% 7%;
+  --foreground: 0 0% 96%;
+
+  --card: 0 0% 11%;
+  --card-foreground: 0 0% 96%;
+
+  --primary: 200 66% 40%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 215 12% 16%;
+  --secondary-foreground: 215 20% 90%;
+
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 63%;
+
+  --destructive: 0 62% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 215 12% 22%;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: hsl(var(--border));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+body {
+  @apply bg-background text-foreground;
+}
