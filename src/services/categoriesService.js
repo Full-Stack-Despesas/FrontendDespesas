@@ -1,7 +1,14 @@
 import api from "./api";
+import serverlessApi, { FUNCTION_URL } from "./serverlessApi";
+
+// Quando VITE_FUNCTION_URL estiver definida, consultar e cadastrar categorias
+// passa a ser feito pela função serverless (Azure Functions) em vez da API Express.
+export const usingServerless = Boolean(FUNCTION_URL);
 
 export async function getCategories(){
-    const response = await api.get('/categories');
+    const response = usingServerless
+        ? await serverlessApi.get('/categorias')
+        : await api.get('/categories');
     return response.data;
 }
 
@@ -11,7 +18,9 @@ export async function getCategoriesById(id) {
 }
 
 export async function postCategories(data) {
-    const response = await api.post('/categories', data);
+    const response = usingServerless
+        ? await serverlessApi.post('/categorias', data)
+        : await api.post('/categories', data);
     return response.data;
 }
 

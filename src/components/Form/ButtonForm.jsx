@@ -1,20 +1,10 @@
-import { useState } from "react"
-import { cn } from "../../utils"
+import Button from "../Button";
 
-export default function ButtonForm({big, children}){
-
-
-    const classList = cn(
-        "bg-primary text-primary-foreground rounded-md",
-        {
-            "px-4 py-2": big,
-            "px-2 py-1": !big
-        }
-    )
-
+/** Botão de envio de formulário. `big` mantém a API antiga. */
+export default function ButtonForm({ big, size, children, ...props }) {
     return (
-        <button type="submit" className={classList}>
+        <Button type="submit" size={size ?? (big ? "lg" : "md")} {...props}>
             {children}
-        </button>
-    )
+        </Button>
+    );
 }

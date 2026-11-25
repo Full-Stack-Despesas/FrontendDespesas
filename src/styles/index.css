@@ -1,64 +1,105 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Tipografia e animações
+   ------------------------------------------------------------------ */
 @theme {
-  --animate-lineTraverse: lineTraverse 5s ease-in-out infinite;
-  --animate-jump: jump 2.5s ease-in-out infinite;
-  
-  @keyframes lineTraverse {
-      0% { transform: translateX(-50vw); }
-      50% { transform: translateX(50vw); }
-      100% { transform: translateX(-50vw); }
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-pop-in: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-slide-up: slide-up 0.3s ease-out both;
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
   }
 
-  @keyframes jump {
-      0% { transform: translateY(0); }
-      50% { transform: translateY(-20vh); }
-      100% { transform: translateY(0); }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
+
+/* ------------------------------------------------------------------
+   Tokens de cor — "caderno financeiro"
+   Papel off-white, tinta azul-petróleo e um destaque âmbar.
+   ------------------------------------------------------------------ */
 :root {
-  --background: 210 40% 98%;
-  --foreground: 215 25% 27%;
+  --background: 40 33% 97%;
+  --foreground: 198 32% 14%;
 
   --card: 0 0% 100%;
-  --card-foreground: 215 25% 27%;
+  --card-foreground: 198 32% 14%;
 
-  --primary: 200 66% 11%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 193 53% 19%;
+  --primary-foreground: 40 45% 96%;
 
-  --secondary: 215 20% 95%;
-  --secondary-foreground: 215 25% 28%;
+  --accent: 38 89% 52%;
+  --accent-foreground: 30 60% 12%;
 
-  --muted: 215 16% 96%;
-  --muted-foreground: 215 16% 47%;
+  --secondary: 40 24% 92%;
+  --secondary-foreground: 198 25% 22%;
 
-  --destructive: 0 84% 60%;
+  --muted: 40 22% 94%;
+  --muted-foreground: 198 10% 42%;
+
+  --success: 154 50% 32%;
+  --success-soft: 150 45% 92%;
+  --warning: 32 85% 38%;
+  --warning-soft: 42 90% 91%;
+
+  --destructive: 2 68% 50%;
   --destructive-foreground: 0 0% 100%;
+  --destructive-soft: 4 80% 95%;
 
-  --border: 215 16% 86%;
-  --radius: 0.5rem;
+  --border: 38 18% 86%;
+  --ring: 193 53% 30%;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: 0 0% 7%;
-  --foreground: 0 0% 96%;
+  --background: 200 22% 8%;
+  --foreground: 40 30% 94%;
 
-  --card: 0 0% 11%;
-  --card-foreground: 0 0% 96%;
+  --card: 200 20% 11%;
+  --card-foreground: 40 30% 94%;
 
-  --primary: 200 66% 40%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 190 45% 55%;
+  --primary-foreground: 200 30% 8%;
 
-  --secondary: 215 12% 16%;
-  --secondary-foreground: 215 20% 90%;
+  --accent: 38 89% 58%;
+  --accent-foreground: 30 60% 10%;
 
-  --muted: 0 0% 15%;
-  --muted-foreground: 0 0% 63%;
+  --secondary: 200 15% 17%;
+  --secondary-foreground: 40 20% 88%;
 
-  --destructive: 0 62% 50%;
+  --muted: 200 15% 15%;
+  --muted-foreground: 200 10% 65%;
+
+  --success: 152 45% 55%;
+  --success-soft: 154 35% 16%;
+  --warning: 38 85% 60%;
+  --warning-soft: 35 50% 16%;
+
+  --destructive: 2 70% 58%;
   --destructive-foreground: 0 0% 100%;
+  --destructive-soft: 2 40% 18%;
 
-  --border: 215 12% 22%;
+  --border: 200 14% 22%;
+  --ring: 190 45% 55%;
 }
 
 @theme inline {
@@ -71,22 +112,89 @@
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
 
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
 
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
 
+  --color-success: hsl(var(--success));
+  --color-success-soft: hsl(var(--success-soft));
+  --color-warning: hsl(var(--warning));
+  --color-warning-soft: hsl(var(--warning-soft));
+
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-soft: hsl(var(--destructive-soft));
 
   --color-border: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
 
+  --radius-xl: calc(var(--radius) + 4px);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 }
 
-body {
-  @apply bg-background text-foreground;
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    background: hsl(var(--accent) / 0.35);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Utilitários do projeto
+   ------------------------------------------------------------------ */
+@utility skeleton {
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 0%,
+    hsl(var(--secondary)) 50%,
+    hsl(var(--muted)) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Linhas pautadas, como papel de caderno */
+@utility ledger-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    hsl(var(--primary-foreground) / 0.07) 31px,
+    hsl(var(--primary-foreground) / 0.07) 32px
+  );
 }

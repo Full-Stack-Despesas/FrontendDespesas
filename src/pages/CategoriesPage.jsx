@@ -1,121 +1,92 @@
-import { getCategories, postCategories, putCategories, deleteCategories } from "../services/categoriesService";
+import { getCategories, postCategories, putCategories, deleteCategories, usingServerless } from "../services/categoriesService";
+import { IoAdd, IoPencil, IoTrashOutline, IoPricetagsOutline, IoArrowForward, IoWarningOutline } from "react-icons/io5";
 import LoadingPages from "../components/LoadingPages";
 import ModalElement from "../components/ModalElement";
-import { cn } from "../utils";
 import FormLabel from "../components/Form/FormLabel";
 import ButtonForm from "../components/Form/ButtonForm";
-import { IoIosCloseCircle } from "react-icons/io";
+import Input from "../components/Form/Input";
+import Button from "../components/Button";
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
+import { CategoryMark } from "../components/Badge";
 import ErrorMessage from "../components/ErrorMessage";
 import { useEffect, useState } from "react";
+import { categoryColor } from "../utils/format";
 
-const INPUTCLASSNAME = cn("border border-border rounded-md px-3 py-2 w-[60%]");
-const SELECTSTYLE = "w-[60%]"
+function CategoryForm({ name, setName, desc, setDesc, submitting, Action, clearData, submitLabel }) {
+    return (
+        <form id="category-form" onSubmit={Action} className="grid gap-5">
+            <div>
+                <FormLabel htmlFor="cat-name">Nome</FormLabel>
+                <Input id="cat-name" type="text" placeholder="Ex.: Alimentação" value={name} onChange={(e) => setName(e.target.value)} disabled={submitting} required autoFocus />
+            </div>
+            <div>
+                <FormLabel htmlFor="cat-desc">Descrição</FormLabel>
+                <Input id="cat-desc" type="text" placeholder="Ex.: mercado, restaurantes e lanches" value={desc} onChange={(e) => setDesc(e.target.value)} disabled={submitting} required />
+            </div>
+            <div className="-mx-6 -mb-5 mt-1 flex justify-end gap-2 border-t border-border bg-muted/50 px-6 py-4">
+                <Button variant="ghost" onClick={clearData}>Cancelar</Button>
+                <ButtonForm loading={submitting}>{submitLabel}</ButtonForm>
+            </div>
+        </form>
+    );
+}
 
 function CategoryModal({
-    isOpen, setOpen, clearData, selected, type, setType, desc, setDesc, 
-    name, setName, categorias, submitting, Action, INPUTCLASSNAME, SELECTSTYLE, delCategory
+    isOpen, clearData, selected, type, setType, desc, setDesc,
+    name, setName, submitting, Action, delCategory
 }) {
+    const titles = {
+        view: { eyebrow: "Categoria", title: selected?.name },
+        create: { eyebrow: "Nova categoria", title: "Criar categoria", description: "Agrupe despesas parecidas para enxergar seus hábitos." },
+        update: { eyebrow: "Editar", title: selected?.name },
+        delete: { eyebrow: "Excluir", title: "Excluir categoria?" },
+    };
+    const t = titles[type] ?? {};
+
+    let footer = null;
+    if (type === "view" && selected) {
+        footer = (
+            <>
+                <Button variant="danger-ghost" icon={IoTrashOutline} onClick={() => setType("delete")}>Excluir</Button>
+                <Button className="ml-auto" icon={IoPencil} onClick={() => setType("update")}>Editar</Button>
+            </>
+        );
+    }
+    if (type === "delete" && selected) {
+        footer = (
+            <>
+                <Button variant="ghost" className="ml-auto" onClick={() => setType("view")}>Cancelar</Button>
+                <Button variant="danger" icon={IoTrashOutline} onClick={delCategory}>Excluir categoria</Button>
+            </>
+        );
+    }
 
     return (
-        <ModalElement isOpen={isOpen}>
-            <button className="absolute right-2 top-2 cursor-pointer" onClick={() => clearData()}>
-                <IoIosCloseCircle size={36} className="hover:text-primary/80" />
-            </button>
-
+        <ModalElement isOpen={isOpen} onClose={clearData} eyebrow={t.eyebrow} title={t.title} description={t.description} footer={footer} size="sm">
             {type === "view" && selected &&
-                <div className="grid grid-cols-2 bg-card border border-border rounded-lg p-6 w-full gap-4">
+                <div className="flex items-start gap-4">
+                    <CategoryMark id={selected.id} name={selected.name} size="lg" />
                     <div>
-                        <p>Nome</p>
-                        <p>{selected.name}</p>
-                    </div>
-
-                    <div>
-                        <p>Descrição</p>
-                        <p>{selected.description}</p>
-                    </div>
-
-                    <div className="flex flex-row gap-4 justify-center">
-                        <button className="bg-primary cursor-pointer hover:bg-primary/90 text-primary-foreground py-3 px-5 rounded-md" onClick={() => setType("update")}>Atualizar</button>
-                        <button className="bg-destructive cursor-pointer hover:bg-destructive/90 text-primary-foreground py-3 px-5 rounded-md" onClick={() => setType("delete")}>Deletar</button>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Descrição</p>
+                        <p className="mt-1">{selected.description || "Sem descrição."}</p>
                     </div>
                 </div>
             }
             {type === "create" &&
-                <form onSubmit={Action} className="grid grid-cols-2 bg-card border border-border rounded-lg p-6 w-full gap-4">
-
-                    <div>
-                        <FormLabel>
-                            Nome
-                        </FormLabel>
-
-                        <input type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className={INPUTCLASSNAME}
-                            disabled={submitting}
-                            required
-                        />
-                    </div>
-
-                    <div>
-                        <FormLabel>
-                            Descrição
-                        </FormLabel>
-
-                        <input type="text"
-                            value={desc}
-                            onChange={(e) => setDesc(e.target.value)}
-                            className={INPUTCLASSNAME}
-                            disabled={submitting}
-                            required
-                        />
-                    </div>
-
-                    <ButtonForm>
-                        Criar
-                    </ButtonForm>
-                </form>
+                <CategoryForm {...{ name, setName, desc, setDesc, submitting, Action, clearData }} submitLabel="Criar categoria" />
             }
             {type === "update" && selected &&
-                <form onSubmit={Action} className="grid grid-cols-2 bg-card border border-border rounded-lg p-6 w-full gap-4">
-
-                    <div>
-                        <FormLabel>
-                            Nome
-                        </FormLabel>
-
-                        <input type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className={INPUTCLASSNAME}
-                            disabled={submitting}
-                            required
-                        />
-                    </div>
-
-                    <div>
-                        <FormLabel>
-                            Descrição
-                        </FormLabel>
-
-                        <input type="text"
-                            value={desc}
-                            onChange={(e) => setDesc(e.target.value)}
-                            className={INPUTCLASSNAME}
-                            disabled={submitting}
-                            required
-                        />
-                    </div>
-
-                    <ButtonForm>
-                        Atualizar
-                    </ButtonForm>
-                </form>
+                <CategoryForm {...{ name, setName, desc, setDesc, submitting, Action, clearData }} submitLabel="Salvar alterações" />
             }
             {type === "delete" && selected &&
-                <div className="flex flex-row gap-4 items-center justify-center">
-                    <p>Quer mesmo deletar essa categoria?</p>
-                    <button className="bg-destructive cursor-pointer hover:bg-destructive/90 text-primary-foreground  px-5 rounded-md" onClick={delCategory}>Deletar</button>
+                <div className="flex items-start gap-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive-soft text-destructive">
+                        <IoWarningOutline className="size-5" />
+                    </span>
+                    <p className="text-sm text-muted-foreground">
+                        A categoria <strong className="text-foreground">{selected.name}</strong> será removida. Esta ação não pode ser desfeita.
+                    </p>
                 </div>
             }
         </ModalElement>
@@ -212,7 +183,7 @@ export default function CategoriasPage(){
                         const response = await putCategories(selected.id, data);
                         return
                     } catch(e){
-                        setError('Não foi possível atualizar a despesa!');
+                        setError('Não foi possível atualizar a categoria!');
                         return
                     }
                     break;
@@ -232,45 +203,64 @@ export default function CategoriasPage(){
         getData();
     }, []);
 
-    if(loading && !isOpen){
-        return (
-            <LoadingPages/>
-        )
-    }
-
     return (
-        <div className="flex flex-col items-end justify-start w-full bg-primary">
-            <div className="w-[95%] mt-[2.5%] flex flex-col items-center  bg-primary-foreground min-h-[95%] p-4 rounded-t-2xl">
-                <div className="w-[95%] mt-[2.5%] flex flex-col gap-1">
-                    <div className="flex items-center gap-5 mb-4 w-full">
-                        <p className="text-3xl">Categorias</p>
-                        <button className="justify-start py-2 px-4 bg-primary/80 hover:bg-primary mt-2 w-[10%] rounded-md text-primary-foreground" onClick={createCategory}>Cadastrar</button>
-                    </div>
-                    {categorias && categorias.map((item, index, arr) => (
-                        <div 
+        <div>
+            <PageHeader
+                eyebrow="Organização"
+                title="Categorias"
+                description={`${categorias?.length ?? 0} ${categorias?.length === 1 ? "categoria cadastrada" : "categorias cadastradas"}. Clique em uma para ver detalhes ou editar.${usingServerless ? " Consulta e cadastro via Azure Functions (serverless)." : ""}`}
+                actions={<Button variant="accent" icon={IoAdd} onClick={createCategory}>Nova categoria</Button>}
+            />
+
+            {loading && !isOpen ? (
+                <LoadingPages variant="cards" rows={6} />
+            ) : categorias?.length ? (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {categorias.map((item, index) => (
+                        <button
+                            type="button"
                             key={item.id}
-                            className={cn("w-full h-12 border border-border flex flex-row items-center cursor-pointer hover:shadow-md hover:shadow-border/50 transition-duration-300 transition-shadow", index === 0 ? "rounded-t-2xl" : "", index === arr.length - 1 ? "rounded-b-2xl" : "")}
                             onClick={() => {
                                 setCategoriaData(item);
                                 setType("view");
                             }}
+                            style={{ animationDelay: `${index * 40}ms` }}
+                            className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-5 text-left shadow-xs transition-all animate-slide-up hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
                         >
-                            <span className="w-[50%] text-center border-r-2 border-border">
-                                {item.name}
+                            <span className="absolute inset-x-0 top-0 h-1" style={{ background: categoryColor(item.id).bar }} aria-hidden />
+                            <CategoryMark id={item.id} name={item.name} size="lg" />
+                            <p className="mt-4 font-display text-lg font-semibold">{item.name}</p>
+                            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.description || "Sem descrição."}</p>
+                            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary opacity-70 transition-opacity group-hover:opacity-100">
+                                Ver detalhes <IoArrowForward className="size-4 transition-transform group-hover:translate-x-1" />
                             </span>
-                            <span className="w-[50%] text-center">
-                                {item.description}
-                            </span>
-                        </div>
+                        </button>
                     ))}
-                </div>
-            </div>
 
-            {error && <ErrorMessage>{error}</ErrorMessage>}
+                    <button
+                        type="button"
+                        onClick={createCategory}
+                        className="flex min-h-48 flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-5 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-card hover:text-primary"
+                    >
+                        <IoAdd className="size-7" />
+                        <span className="mt-2 text-sm font-medium">Nova categoria</span>
+                    </button>
+                </div>
+            ) : (
+                <div className="rounded-xl border border-border bg-card">
+                    <EmptyState
+                        icon={IoPricetagsOutline}
+                        title="Nenhuma categoria ainda"
+                        description="Crie categorias como Alimentação ou Transporte para organizar suas despesas."
+                        action={<Button icon={IoAdd} onClick={createCategory}>Criar primeira categoria</Button>}
+                    />
+                </div>
+            )}
+
+            {error && <ErrorMessage onClose={() => setError('')}>{error}</ErrorMessage>}
 
             <CategoryModal
                 isOpen={isOpen}
-                setOpen={setOpen}
                 clearData={clearData}
                 selected={selected}
                 type={type}
@@ -279,11 +269,8 @@ export default function CategoriasPage(){
                 setDesc={setDesc}
                 name={name}
                 setName={setName}
-                categorias={categorias}
                 submitting={submitting}
                 Action={Action}
-                INPUTCLASSNAME={INPUTCLASSNAME}
-                SELECTSTYLE={SELECTSTYLE}
                 delCategory={delCategory}
             />
         </div>
