@@ -1,7 +1,8 @@
 import { Outlet, NavLink } from "react-router-dom";
-import { IoHomeOutline, IoReceiptOutline, IoPricetagsOutline, IoPieChartOutline, IoLogOutOutline } from "react-icons/io5";
+import { IoHomeOutline, IoReceiptOutline, IoPricetagsOutline, IoPieChartOutline, IoLogOutOutline, IoServerOutline } from "react-icons/io5";
 import { useAuth } from "../contexts/AuthContext";
 import Logo from "../components/Logo";
+import InfraBadge from "../components/InfraBadge";
 import { cn } from "../utils";
 import { initials } from "../utils/format";
 
@@ -10,6 +11,7 @@ const NAV = [
     { to: "/expenses", label: "Despesas", icon: IoReceiptOutline },
     { to: "/categories", label: "Categorias", icon: IoPricetagsOutline },
     { to: "/dashboard", label: "Dashboard", icon: IoPieChartOutline },
+    { to: "/infra", label: "Infraestrutura", icon: IoServerOutline },
 ];
 
 function NavItem({ to, label, icon: Icon, end }) {
@@ -64,6 +66,7 @@ export default function RootLayout() {
                 </div>
 
                 <div className="mt-auto border-t border-primary-foreground/10 pt-4">
+                    <InfraBadge />
                     <div className="mb-3 hidden items-center gap-3 px-2 lg:flex">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent font-semibold text-accent-foreground">
                             {initials(user?.name)}

@@ -7,6 +7,7 @@ import NotFoundPage from "../pages/NotFoundPage";
 import ExpensesPage from "../pages/ExpensesPage";
 import CategoriesPage from "../pages/CategoriesPage";
 import DashboardPage from "../pages/DashboardPage";
+import InfraPage from "../pages/InfraPage";
 
 export const router = createBrowserRouter([
     {
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
                     { path: 'expenses', element: <ExpensesPage /> },
                     { path: 'categories', element: <CategoriesPage/>},
                     { path: 'dashboard', element: <DashboardPage /> },
+                    { path: 'infra', element: <InfraPage /> },
                     { path: '*', element: <NotFoundPage /> }
                 ],
             },

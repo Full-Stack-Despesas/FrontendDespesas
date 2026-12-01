@@ -1,5 +1,5 @@
-import { getCategories, postCategories, putCategories, deleteCategories, usingServerless } from "../services/categoriesService";
-import { IoAdd, IoPencil, IoTrashOutline, IoPricetagsOutline, IoArrowForward, IoWarningOutline } from "react-icons/io5";
+import { getCategories, postCategories, putCategories, deleteCategories, useCategorySource } from "../services/categoriesService";
+import { IoAdd, IoPencil, IoTrashOutline, IoPricetagsOutline, IoArrowForward, IoWarningOutline, IoCloudOutline, IoCubeOutline } from "react-icons/io5";
 import LoadingPages from "../components/LoadingPages";
 import ModalElement from "../components/ModalElement";
 import FormLabel from "../components/Form/FormLabel";
@@ -34,7 +34,7 @@ function CategoryForm({ name, setName, desc, setDesc, submitting, Action, clearD
 
 function CategoryModal({
     isOpen, clearData, selected, type, setType, desc, setDesc,
-    name, setName, submitting, Action, delCategory
+    name, setName, submitting, Action, delCategory, readOnly
 }) {
     const titles = {
         view: { eyebrow: "Categoria", title: selected?.name },
@@ -45,7 +45,13 @@ function CategoryModal({
     const t = titles[type] ?? {};
 
     let footer = null;
-    if (type === "view" && selected) {
+    if (type === "view" && selected && readOnly) {
+        footer = (
+            <p className="text-sm text-muted-foreground">
+                Editar e excluir dependem da API principal, que está fora do ar. Pela contingência só é possível consultar e cadastrar.
+            </p>
+        );
+    } else if (type === "view" && selected) {
         footer = (
             <>
                 <Button variant="danger-ghost" icon={IoTrashOutline} onClick={() => setType("delete")}>Excluir</Button>
@@ -94,7 +100,28 @@ function CategoryModal({
 }
 
 
+/** Mostra por qual rota as categorias foram carregadas: API (principal) ou Function (contingência). */
+function SourceBanner({ source }) {
+    if (source === "Function") {
+        return (
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm animate-fade-in">
+                <IoCloudOutline className="mt-0.5 size-5 shrink-0 text-warning" />
+                <div>
+                    <p className="font-semibold text-warning">API principal fora do ar: usando a contingência (Azure Function)</p>
+                    <p className="text-muted-foreground">Consultar e cadastrar continuam funcionando pela função serverless, no mesmo banco (TiDB). Editar e excluir voltam quando a API subir.</p>
+                </div>
+            </div>
+        );
+    }
+    return (
+        <p className="-mt-4 mb-6 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <IoCubeOutline className="size-4" /> Dados servidos pela API principal (container)
+        </p>
+    );
+}
+
 export default function CategoriasPage(){
+    const source = useCategorySource();
 
     const [selected, setSelected] = useState();
     const [categorias, setCategorias] = useState([]);
@@ -208,9 +235,11 @@ export default function CategoriasPage(){
             <PageHeader
                 eyebrow="Organização"
                 title="Categorias"
-                description={`${categorias?.length ?? 0} ${categorias?.length === 1 ? "categoria cadastrada" : "categorias cadastradas"}. Clique em uma para ver detalhes ou editar.${usingServerless ? " Consulta e cadastro via Azure Functions (serverless)." : ""}`}
+                description={`${categorias?.length ?? 0} ${categorias?.length === 1 ? "categoria cadastrada" : "categorias cadastradas"}. Clique em uma para ver detalhes ou editar.`}
                 actions={<Button variant="accent" icon={IoAdd} onClick={createCategory}>Nova categoria</Button>}
             />
+
+            <SourceBanner source={source} />
 
             {loading && !isOpen ? (
                 <LoadingPages variant="cards" rows={6} />
@@ -272,6 +301,7 @@ export default function CategoriasPage(){
                 submitting={submitting}
                 Action={Action}
                 delCategory={delCategory}
+                readOnly={source === "Function"}
             />
         </div>
     )

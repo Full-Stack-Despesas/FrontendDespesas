@@ -1,4 +1,5 @@
 import axios from "axios";
+import { instrument } from "../infra/activityLog";
 
 // URL base da Azure Function. Ex.:
 //   local:  http://localhost:7071/api
@@ -9,6 +10,9 @@ const serverlessApi = axios.create({
     baseURL: FUNCTION_URL,
     headers: { "Content-Type": "application/json" },
 });
+
+// Registra cada chamada (tempo, status) para a página Infraestrutura
+instrument(serverlessApi, "Function");
 
 // Envia o mesmo JWT usado na API Express
 serverlessApi.interceptors.request.use((config) => {
